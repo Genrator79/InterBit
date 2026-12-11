@@ -42,10 +42,11 @@ const registerUser = async (req, res) => {
         const normalizedEmail = String(email).trim().toLowerCase();
         const trimmedUsername = String(username).trim();
 
-        if (!normalizedEmail.includes("@") || !normalizedEmail.includes(".")) {
+        const gmailRegex = /^[a-z0-9]+(\.[a-z0-9]+)*(\+[a-z0-9._-]+)?@gmail\.com$/;
+        if (!gmailRegex.test(normalizedEmail)) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide a valid email address"
+                message: "Please provide a valid @gmail.com address"
             });
         }
 

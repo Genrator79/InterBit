@@ -21,9 +21,17 @@ export default function SignUpPage() {
 
   const handleSignUp = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const gmailRegex = /^[a-z0-9]+(\.[a-z0-9]+)*(\+[a-z0-9._-]+)?@gmail\.com$/;
+    if (!gmailRegex.test(normalizedEmail)) {
+      toast.error("Please enter a valid @gmail.com address", { duration: 2500 });
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await axios.post<{ success: boolean; user: User; accessToken: string; message?: string }>("/auth/register", { username, email, password });
+      const res = await axios.post<{ success: boolean; user: User; accessToken: string; message?: string }>("/auth/register", { username: username.trim(), email: normalizedEmail, password });
 
       if (res.data.success) {
         localStorage.setItem("accessToken", res.data.accessToken);
@@ -67,8 +75,8 @@ export default function SignUpPage() {
           </div>
 
           <div className="flex flex-col">
-            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1">Email</label>
-            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="px-4 py-2 rounded-lg border border-muted-foreground/30 focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-background text-foreground" />
+            <label htmlFor="email" className="text-sm font-medium text-foreground mb-1">Gmail Address</label>
+            <input id="email" type="email" placeholder="example@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="px-4 py-2 rounded-lg border border-muted-foreground/30 focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-background text-foreground" />
           </div>
 
           <div className="flex flex-col">
