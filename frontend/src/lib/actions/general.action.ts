@@ -49,9 +49,19 @@ export async function createQuestions(params: CreateQuestionsParams) {
       };
     }
 
-    return { success: false };
-  } catch (error) {
+    return {
+      success: false,
+      error: res.data.message || "Failed to generate interview questions",
+    };
+  } catch (error: any) {
     console.error("Error creating questions:", error);
-    return { success: false };
+    return {
+      success: false,
+      error:
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Failed to generate interview questions",
+    };
   }
 }

@@ -1,6 +1,14 @@
 import { Loader2 } from "lucide-react";
 
-export default function FeedbackLoading() {
+interface FeedbackLoadingProps {
+    title?: string;
+    description?: string;
+}
+
+export default function FeedbackLoading({
+    title = "Generating Feedback",
+    description = "Our AI is analyzing your interview performance, evaluating your answers, and preparing structured feedback.",
+}: FeedbackLoadingProps) {
     return (
         <div className="flex flex-col items-center justify-center py-20 animate-in fade-in zoom-in duration-500">
             <div className="relative">
@@ -11,10 +19,10 @@ export default function FeedbackLoading() {
             </div>
 
             <h2 className="mt-6 text-2xl font-semibold text-foreground">
-                Generating Feedback
+                {title}
             </h2>
             <p className="mt-2 text-muted-foreground text-center max-w-sm">
-                Our AI is analyzing your interview performance, evaluating your answers, and preparing structured feedback.
+                {description}
             </p>
 
             <div className="mt-8 flex gap-2">

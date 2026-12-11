@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { UserContext } from "@/context/UserContext";
 import { Button } from "@/components/ui/button";
 import InterviewCard from "@/components/InterviewCard";
-import { useUserInterviews } from "@/hooks/use-interviews";
+import { useGetAllInterviews } from "@/hooks/use-interviews";
 import LoadingCard from "@/components/ui/LoadingCard";
 import Navbar from "@/components/Navbar";
 
@@ -22,11 +22,13 @@ export default function HomePage() {
     }, [user, router]);
 
     const {
-        data: userInterviews = [],
-        isLoading: loadingUserInterviews,
-    } = useUserInterviews();
+        data: allInterviews = [],
+        isLoading: loadingAllInterviews,
+    } = useGetAllInterviews();
 
-    const reversedInterviews = [...userInterviews].reverse();
+    const sortedInterviews = [...allInterviews].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
 
     // -----------------------------
     // ✅ FILTER STATES
@@ -38,7 +40,7 @@ export default function HomePage() {
     // -----------------------------
     // ✅ FILTER LOGIC
     // -----------------------------
-    const filteredInterviews = reversedInterviews.filter((item) => {
+    const filteredInterviews = sortedInterviews.filter((item) => {
         const matchRole =
             selectedRole === "" ||
             item.role?.toLowerCase().includes(selectedRole.toLowerCase());
@@ -70,7 +72,7 @@ export default function HomePage() {
 
     if (user === undefined) return null;
 
-    const loading = loadingUserInterviews;
+    const loading = loadingAllInterviews;
 
     return (
         <div className="min-h-screen bg-background">
@@ -106,7 +108,7 @@ export default function HomePage() {
 
                     {/* AVAILABLE INTERVIEWS */}
                     <section className="mt-10">
-                        <h2 className="text-2xl font-semibold mb-6">Your Interviews</h2>
+                        <h2 className="text-2xl font-semibold mb-6">Available AI Interviews</h2>
 
                         {/* ----------------------
                             FILTER UI

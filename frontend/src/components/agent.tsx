@@ -43,6 +43,7 @@ const Agent = ({ username, userId, type, interviewId, questions }: AgentProps) =
   const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
   const [messages, setMessages] = useState<SavedMessage[]>([]);
   const [isGeneratingFeedback, setIsGeneratingFeedback] = useState(false);
+  const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
   const [interviewSetup, setInterviewSetup] = useState<{
     role?: string;
     type?: string;
@@ -124,11 +125,14 @@ const Agent = ({ username, userId, type, interviewId, questions }: AgentProps) =
         router.push(`/takeInterview/${interviewId}/feedback`);
       } else {
         console.error("Failed to create feedback");
+        toast.error("Failed to generate feedback. Please try again.");
         setIsGeneratingFeedback(false);
-        router.push("/interview");
+        setCallStatus(CallStatus.INACTIVE);
+        hasHandledFinish.current = false;
       }
     } catch (error) {
       console.error("Error in handleGenerateFeedback:", error);
+      toast.error("An error occurred while generating feedback.");
       setIsGeneratingFeedback(false);
       router.push("/ai-interview");
     }
@@ -138,23 +142,38 @@ const Agent = ({ username, userId, type, interviewId, questions }: AgentProps) =
 
     if (!role || !interviewType || !level || !techstack || !amount) {
       console.error("Incomplete interview setup");
-      router.push("/interview");
+      toast.error("Interview setup was incomplete. Please answer all 5 questions and try again.");
+      setCallStatus(CallStatus.INACTIVE);
+      hasHandledFinish.current = false;
       return;
     }
 
-    const res = await createQuestions({
-      role,
-      type: interviewType,
-      level,
-      techstack,
-      amount,
-      userid: userId
-    });
+    setIsGeneratingQuestions(true);
 
-    if (res.success && res.interviewId) {
-      router.push(`/takeInterview/${res.interviewId}`);
-    } else {
-      router.push("/");
+    try {
+      const res = await createQuestions({
+        role,
+        type: interviewType,
+        level,
+        techstack,
+        amount,
+        userid: userId
+      });
+
+      if (res.success && res.interviewId) {
+        router.push(`/takeInterview/${res.interviewId}`);
+      } else {
+        toast.error(res.error || "Failed to generate interview questions. Please try again.");
+        setIsGeneratingQuestions(false);
+        setCallStatus(CallStatus.INACTIVE);
+        hasHandledFinish.current = false;
+      }
+    } catch (error) {
+      console.error("Error in handleGenerateQuestions:", error);
+      toast.error("Failed to generate interview questions. Please try again.");
+      setIsGeneratingQuestions(false);
+      setCallStatus(CallStatus.INACTIVE);
+      hasHandledFinish.current = false;
     }
   };
 
@@ -218,6 +237,15 @@ const Agent = ({ username, userId, type, interviewId, questions }: AgentProps) =
 
   if (isGeneratingFeedback) {
     return <FeedbackLoading />;
+  }
+
+  if (isGeneratingQuestions) {
+    return (
+      <FeedbackLoading
+        title="Generating Interview Questions"
+        description="Our AI is crafting tailored interview questions based on your preferences."
+      />
+    );
   }
 
   return (
