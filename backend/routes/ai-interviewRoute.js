@@ -37,7 +37,7 @@ router.post("/", authMiddleware, async (req, res) => {
 
     // 1️⃣ Generate interview questions using structured object output
     const { object: parsedQuestions } = await generateObject({
-      model: google("gemini-1.5-flash"),
+      model: google("gemini-2.5-flash"),
       schema: z.array(z.string()).min(1),
       prompt: `Prepare interview questions for a job interview.
 Role: ${role}
